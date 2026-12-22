@@ -58,9 +58,9 @@ begin parameters
 	k_pCaM4 = 0.96 #1/s
 	#k_decayCa = 10 #1/s
 	
-	# Binding neurogranin
- 	k_onNg = 5/(NA*V) #1/uM 1/s 
-	k_offNg = 1 #1/s 
+	# Binding neurogranin Waxham's constants
+ 	k_onNg = 28/(NA*V) #1/uM 1/s 
+	k_offNg = 36 #1/s 
 	
 	#CaM binding and unbinding to phospoeylated CaMKII, not present in Pepke model, rates adjusted/borrowd from the Pepke model, and Meyer et al Scinece 1992
 	k_onpCaM0 = (3.8/(NA*V))/3000 #1/uM 1/s
