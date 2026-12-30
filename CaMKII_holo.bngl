@@ -6,44 +6,48 @@ begin parameters
   tauF = 0.01
   tics_per_second = 1000
   
-	#Rate Constants 
-	k_on1C = 4/(NA*V) #1/uM 1/s
-	k_off1C = 40.24 #1/s
-	k_on2C = 10/(NA*V) #1/uM 1/s
-	k_off2C = 9.3 #1/s
-	k_on1N = 100/(NA*V) #1/uM 1/s
-	k_off1N = 2660 #1/s
-	k_on2N = 150/(NA*V) #1/uM 1/s
-	k_off2N = 990 #1/s
-	
-	k_onCaM0 = (3.8/(NA*V))/1000 #1/uM 1/s
+	#Rate Constants  #New Melanie Stefan's (Linkevicius et al 2025)
+	k_on1C = 2.14e1/(NA*V) #1/uM 1/s
+	k_off1C = 39.8 #1/s
+	k_on2C = 955/(NA*V) #1/uM 1/s
+	k_off2C = 933 #1/s
+	k_on1N = 10715/(NA*V) #1/uM 1/s
+	k_off1N = 794328 #1/s
+	k_on2N = 1950/(NA*V) #1/uM 1/s
+	k_off2N = 3631 #1/s
+
+	#updated looking at affinities and kr and microscopic reversibility (trying to keep as much of Bartol's et al 2025 as it is possible) and Pepke's
+	k_onCaM0 = (3.9054e-1/(NA*V)) #1/uM 1/s
 	k_offCaM0 = 6.56 #1/s
-	k_onCaM1C = (59/(NA*V))/1000 #1/uM 1/s
+	k_onCaM1C = (0.62411/(NA*V)) #1/uM 1/s
 	k_offCaM1C = 6.72 #1/s 
 	k_onCaM2C = 0.92/(NA*V) #1/uM 1/s  
 	k_offCaM2C = 6.35 #1/s
-	k_onCaM1C1N = 0.33/(NA*V) #1/uM 1/s 
+	k_onCaM1C1N = 0.52743/(NA*V) #1/uM 1/s 
 	k_offCaM1C1N = 5.68 #1/s
-	k_onCaM2C1N = 5.2/(NA*V) #1/uM 1/s
-	k_offCaM2C1N = 5.25 #1/s	
-	k_onCaM1N = (22/(NA*V))/1000 #1/uM 1/s
+	k_onCaM2C1N = 3675/(NA*V) #1/uM 1/s
+	k_offCaM2C1N = 6 #1/s	
+	k_onCaM1N = (0.342/(NA*V)) #1/uM 1/s
 	k_offCaM1N = 5.75 #1/s
 	k_onCaM2N = 0.1/(NA*V) #1/uM 1/s
 	k_offCaM2N = 1.68 #1/s
-	k_onCaM1C2N = 1.9/(NA*V) #1/uM 1/s
+	k_onCaM1C2N = 20.6/(NA*V) #1/uM 1/s
 	k_offCaM1C2N = 2.09 #1/s
 	k_onCaM4 = 30/(NA*V) #1/uM 1/s
 	k_offCaM4 = 1.95 #1/s
-	
-	k_onK1C = 44/(NA*V) #1/uM 1/s
-	k_offK1C = 29.04 #1/s
-	k_onK2C = 44/(NA*V) #1/uM 1/s
-	k_offK2C = 2.52 #1/s 
-	k_onK1N = 75/(NA*V) #1/uM 1/s
-	k_offK1N = 301.5 #1/s
-	k_onK2N = 76/(NA*V) #1/uM 1/s
-	k_offK2N = 32.68 #1/s
-	
+
+	#Kd for Ca binding C-terminal of CaMKII-bound CaM is increased by 1.56 (in agreement with experimental data and microscopic
+	#reversibility, Kd for N-terminal binding is unchanged, kr are from a Waxham paper of CaM binding CaMKII and neurogranin
+	k_onK1C = 16.99/(NA*V) #1/uM 1/s
+	k_offK1C = 30 #1/s
+	k_onK2C = 4.79/(NA*V) #1/uM 1/s
+	k_offK2C = 3 #1/s 
+	k_onK1N = 4.0468/(NA*V) #1/uM 1/s
+	k_offK1N = 300 #1/s
+	k_onK2N = 17.72/(NA*V) #1/uM 1/s
+	k_offK2N = 33 #1/s
+
+	#Unchanged
 	k_onCaMKII = 50/(NA*V) #1/uM 1/s
 	k_offCaMKII = 1000 #60 #1/s
 	
@@ -58,11 +62,11 @@ begin parameters
 	k_pCaM4 = 0.96 #1/s
 	#k_decayCa = 10 #1/s
 	
-	# Binding neurogranin Waxham's constants
+	# Binding neurogranin Waxham's constants 
  	k_onNg = 28/(NA*V) #1/uM 1/s 
 	k_offNg = 36 #1/s 
 	
-	#CaM binding and unbinding to phospoeylated CaMKII, not present in Pepke model, rates adjusted/borrowd from the Pepke model, and Meyer et al Scinece 1992
+	#CaM binding and unbinding to phosporylated CaMKII, not present in Pepke model, rates adjusted/borrowd from the Pepke model, and Meyer et al Science 1992
 	k_onpCaM0 = (3.8/(NA*V))/3000 #1/uM 1/s
 	k_onpCaM1C = (59/(NA*V))/3000 #1/uM 1/s
 	k_onpCaM2C = 0.92/(NA*V)/3 #1/uM 1/s  
@@ -89,14 +93,14 @@ begin molecule types
 end molecule types
 begin seed species
   Ca() 0.1*(NA*V) #uM 
-  CaM(C~0,N~0,ng,camkii) 10*(NA*V) #uM (10, 30, 50 or 100)*(NA*V)
-  #Ng(cam) 20*(NA*V) #uM
+  CaM(C~0,N~0,ng,camkii) 50*(NA*V) #uM (10, 30, 50 or 100)*(NA*V)
+  Ng(cam) 0*(NA*V) #uM
   CaMKII(docked~y,r!1,l!6,c!13,Y286~0,S306~0,cam).CaMKII(docked~y,r!2,l!1,c!14,Y286~0,S306~0,cam).\
 CaMKII(docked~y,r!3,l!2,c!15,Y286~0,S306~0,cam).CaMKII(docked~y,r!4,l!3,c!16,Y286~0,S306~0,cam).\
 CaMKII(docked~y,r!5,l!4,c!17,Y286~0,S306~0,cam).CaMKII(docked~y,r!6,l!5,c!18,Y286~0,S306~0,cam).\
 CaMKII(docked~y,r!7,l!12,c!13,Y286~0,S306~0,cam).CaMKII(docked~y,r!8,l!7,c!14,Y286~0,S306~0,cam).\
 CaMKII(docked~y,r!9,l!8,c!15,Y286~0,S306~0,cam).CaMKII(docked~y,r!10,l!9,c!16,Y286~0,S306~0,cam).\
-CaMKII(docked~y,r!11,l!10,c!17,Y286~0,S306~0,cam).CaMKII(docked~y,r!12,l!11,c!18,Y286~0,S306~0,cam) 63 #200 #90-240 in PSD from Feng, Raghavachari & Lisman Brain research.2011. #53.3*(NA*V)/8 #uM (80*8/12 = 53.3 for holo in PSD)
+CaMKII(docked~y,r!11,l!10,c!17,Y286~0,S306~0,cam).CaMKII(docked~y,r!12,l!11,c!18,Y286~0,S306~0,cam) 4*(NA*V)#63 #200 #90-240 in PSD from Feng, Raghavachari & Lisman Brain research.2011. #53.3*(NA*V)/8 #uM (80*8/12 = 53.3 for holo in PSD) #6.7 uM
   PP1() 1.25*(NA*V) #uM
 end seed species
 
@@ -136,12 +140,13 @@ begin observables
   Molecules pKCaM_tot CaMKII(Y286~P)
   Molecules uKCaMII_tot CaMKII(Y286~0)
   Molecules KCaMKII_tot CaMKII(cam!1)CaM(camkii!1)
+  Molecules Ng Ng(cam)	
   Molecules tics time_counter()
 end observables
 
 
 
-readFile({file=>"FOLDER_NAME/extra_CaMKII_Holo.bngl"})
+readFile({file=>"extra_CaMKII_Holo.bngl"})
 
 begin reaction rules
   CaM(C~0,ng,camkii) + Ca <-> CaM(C~1,ng,camkii) k_on1C,k_off1C
