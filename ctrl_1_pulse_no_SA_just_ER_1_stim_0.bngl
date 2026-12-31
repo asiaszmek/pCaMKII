@@ -1,0 +1,744 @@
+begin model
+begin parameters
+  V = 0.17*1e-15 # um^3 -> liters (PSD is 1/8 of the spine) #0.12 one segment
+  # 0.013613568165555716 -- PSD
+  NA = 6.022e23/1e6
+ 
+  
+	#Rate Constants  #New Melanie Stefan's (Linkevicius et al 2025)
+	k_on1C = 2.14e1/(NA*V) #1/uM 1/s
+	k_off1C = 39.8 #1/s
+	k_on2C = 955/(NA*V) #1/uM 1/s
+	k_off2C = 933 #1/s
+	k_on1N = 10715/(NA*V) #1/uM 1/s
+	k_off1N = 794328 #1/s
+	k_on2N = 1950/(NA*V) #1/uM 1/s
+	k_off2N = 3631 #1/s
+
+	#updated looking at affinities and kr and microscopic reversibility (trying to keep as much of Bartol's et al 2025 as it is possible) and Pepke's
+	k_onCaM0 = (3.9054e-1/(NA*V)) #1/uM 1/s
+	k_offCaM0 = 6.56 #1/s
+	k_onCaM1C = (0.62411/(NA*V)) #1/uM 1/s
+	k_offCaM1C = 6.72 #1/s 
+	k_onCaM2C = 0.92/(NA*V) #1/uM 1/s  
+	k_offCaM2C = 6.35 #1/s
+	k_onCaM1C1N = 0.52743/(NA*V) #1/uM 1/s 
+	k_offCaM1C1N = 5.68 #1/s
+	k_onCaM2C1N = 3675/(NA*V) #1/uM 1/s
+	k_offCaM2C1N = 6 #1/s	
+	k_onCaM1N = (0.342/(NA*V)) #1/uM 1/s
+	k_offCaM1N = 5.75 #1/s
+	k_onCaM2N = 0.1/(NA*V) #1/uM 1/s
+	k_offCaM2N = 1.68 #1/s
+	k_onCaM1C2N = 20.6/(NA*V) #1/uM 1/s
+	k_offCaM1C2N = 2.09 #1/s
+	k_onCaM4 = 30/(NA*V) #1/uM 1/s
+	k_offCaM4 = 1.95 #1/s
+
+	#Kd for Ca binding C-terminal of CaMKII-bound CaM is increased by 1.56 (in agreement with experimental data and microscopic
+	#reversibility, Kd for N-terminal binding is unchanged, kr are from a Waxham paper of CaM binding CaMKII and neurogranin
+	k_onK1C = 16.99/(NA*V) #1/uM 1/s
+	k_offK1C = 30 #1/s
+	k_onK2C = 4.79/(NA*V) #1/uM 1/s
+	k_offK2C = 3 #1/s 
+	k_onK1N = 4.0468/(NA*V) #1/uM 1/s
+	k_offK1N = 300 #1/s
+	k_onK2N = 17.72/(NA*V) #1/uM 1/s
+	k_offK2N = 33 #1/s
+
+	#Unchanged
+	k_onCaMKII = 50/(NA*V) #1/uM 1/s
+	k_offCaMKII = 1000 #60 #1/s
+	
+	k_pCaM0 = 0 #1/s
+	k_pCaM1C = 0.032 #1/s
+	k_pCaM2C = 0.064 #1/s
+	k_pCaM1C1N = 0.094 #1/s
+	k_pCaM2C1N = 0.124 #1/s 
+	k_pCaM1N = 0.06 #1/s
+	k_pCaM2N = 0.12 #1/s
+	k_pCaM1C2N = 0.154 #1/s
+	k_pCaM4 = 0.96 #1/s
+	#k_decayCa = 10 #1/s
+	
+	# Binding neurogranin Waxham's constants 
+ 	k_onNg = 28/(NA*V) #1/uM 1/s 
+	k_offNg = 36 #1/s 
+	
+	#CaM binding and unbinding to phosporylated CaMKII, not present in Pepke model, rates adjusted/borrowd from the Pepke model, and Meyer et al Science 1992
+	k_onpCaM0 = (3.8/(NA*V))/3000 #1/uM 1/s
+	k_onpCaM1C = (59/(NA*V))/3000 #1/uM 1/s
+	k_onpCaM2C = 0.92/(NA*V)/3 #1/uM 1/s  
+	k_onpCaM1C1N = 3.4/(NA*V)/3 #1/uM 1/s
+	k_onpCaM2C1N = 5.2/(NA*V)/3 #1/uM 1/s
+	k_onpCaM1N = (22/(NA*V))/3000 #1/uM 1/s
+	k_onpCaM2N = 0.12/(NA*V)/3 #1/uM 1/s 
+	k_onpCaM1C2N = 1.9/(NA*V)/3 #1/uM 1/s
+	k_onpCaM4 = 37/(NA*V)/3 #1/uM 1/s 
+	k_offpCaM4 = 0.07 #1/s
+	
+	# 	#Dephosphorylation
+	k_cat = (31/1.25)/60 # 
+	K_m = 11*(NA*V) #uM
+	init_Ca = 0.1*(NA*V) #uM
+	init_CaM = 50*(NA*V) #uM (10, 30, 50 or 100)*(NA*V)
+	init_Ng = 0*(NA*V) #uM
+	init_CaMKII = 4*(NA*V)#63 #200 #90-240 in PSD from Feng, Raghavachari & Lisman Brain research.2011. #53.3*(NA*V)/8 #uM (80*8/12 = 53.3 for holo in PSD) #6.7 uM
+	init_PP1 = 1.25*(NA*V) #uM
+end parameters
+begin molecule types
+  Ca()
+  CaM(C~0~1~2,N~0~1~2,ng,camkii)
+  Ng(cam)
+  CaMKII(docked~y~n,r,l,c,Y286~0~P,S306~0~P,cam)
+  PP1()
+  time_counter()
+end molecule types
+begin seed species
+  Ca() init_Ca
+  CaM(C~0,N~0,ng,camkii) init_CaM
+  Ng(cam) init_Ng
+  CaMKII(docked~y,r!1,l!6,c!13,Y286~0,S306~0,cam).CaMKII(docked~y,r!2,l!1,c!14,Y286~0,S306~0,cam).\
+CaMKII(docked~y,r!3,l!2,c!15,Y286~0,S306~0,cam).CaMKII(docked~y,r!4,l!3,c!16,Y286~0,S306~0,cam).\
+CaMKII(docked~y,r!5,l!4,c!17,Y286~0,S306~0,cam).CaMKII(docked~y,r!6,l!5,c!18,Y286~0,S306~0,cam).\
+CaMKII(docked~y,r!7,l!12,c!13,Y286~0,S306~0,cam).CaMKII(docked~y,r!8,l!7,c!14,Y286~0,S306~0,cam).\
+CaMKII(docked~y,r!9,l!8,c!15,Y286~0,S306~0,cam).CaMKII(docked~y,r!10,l!9,c!16,Y286~0,S306~0,cam).\
+CaMKII(docked~y,r!11,l!10,c!17,Y286~0,S306~0,cam).CaMKII(docked~y,r!12,l!11,c!18,Y286~0,S306~0,cam) init_CaMKII 
+  PP1() init_PP1
+end seed species
+
+begin observables
+  Molecules Ca Ca()
+  Molecules CaM CaM()
+  Molecules CaM1N CaM(C~0,N~1,camkii)
+  Molecules CaM2N CaM(C~0,N~2,camkii)
+  Molecules CaM1C CaM(C~1,N~0,camkii)
+  Molecules CaM1C1N CaM(C~1,N~1,camkii)
+  Molecules CaM1C2N CaM(C~1,N~2,camkii)
+  Molecules CaM2C CaM(C~2,N~0,camkii)
+  Molecules Cam2C1N CaM(C~2,N~1,camkii) 
+  Molecules Cam4Ca CaM(C~2,N~2,camkii)
+  Molecules KCaM1N CaMKII(Y286~0,cam!1).CaM(C~0,N~1,camkii!1)
+  Molecules KCaM2N CaMKII(Y286~0,cam!1).CaM(C~0,N~2,camkii!1)
+  Molecules KCaM1C CaMKII(Y286~0,cam!1).CaM(C~1,N~0,camkii!1)
+  Molecules KCaM1C1N CaMKII(Y286~0,cam!1).CaM(C~1,N~1,camkii!1)
+  Molecules KCaM1C2N CaMKII(Y286~0,cam!1).CaM(C~1,N~2,camkii!1)
+  Molecules KCaM2C CaMKII(Y286~0,cam!1).CaM(C~2,N~0,camkii!1)
+  Molecules KCam2C1N CaMKII(Y286~0,cam!1).CaM(C~2,N~1,camkii!1)
+  Molecules KCam4Ca CaMKII(Y286~0,cam!1).CaM(C~2,N~2,camkii!1)
+  Molecules pKCaM0 CaMKII(Y286~P,cam!1).CaM(C~0,N~0,camkii!1)
+  Molecules KCaM0 CaMKII(Y286~0,cam!1).CaM(C~0,N~0,camkii!1)
+  Molecules KCaM CaMKII(Y286~0,cam!1).CaM(camkii!1)
+  Molecules pKCaM1N CaMKII(Y286~P,cam!1).CaM(C~0,N~1,camkii!1)
+  Molecules pKCaM2N CaMKII(Y286~P,cam!1).CaM(C~0,N~2,camkii!1)
+  Molecules pKCaM1C CaMKII(Y286~P,cam!1).CaM(C~1,N~0,camkii!1)
+  Molecules pKCaM1C1N CaMKII(Y286~P,cam!1).CaM(C~1,N~1,camkii!1)
+  Molecules pKCaM1C2N CaMKII(Y286~P,cam!1).CaM(C~1,N~2,camkii!1)
+  Molecules pKCaM2C CaMKII(Y286~P,cam!1).CaM(C~2,N~0,camkii!1)
+  Molecules pKCam2C1N CaMKII(Y286~P,cam!1).CaM(C~2,N~1,camkii!1)
+  Molecules pKCam4Ca CaMKII(Y286~P,cam!1).CaM(C~2,N~2,camkii!1)
+  Molecules pKCaM CaMKII(Y286~P,cam!1).CaM(camkii!1)
+  Molecules KCaMII CaMKII(Y286~0,cam)
+  Molecules pKCaMII CaMKII(Y286~P,cam)
+  Molecules pKCaM_tot CaMKII(Y286~P)
+  Molecules uKCaMII_tot CaMKII(Y286~0)
+  Molecules KCaMKII_tot CaMKII(cam!1)CaM(camkii!1)
+  Molecules Ng Ng(cam)	
+  Molecules tics time_counter()
+end observables
+
+
+
+
+begin reaction rules
+  CaM(C~0,ng,camkii) + Ca <-> CaM(C~1,ng,camkii) k_on1C,k_off1C
+  CaM(C~1,ng,camkii) + Ca <-> CaM(C~2,ng,camkii) k_on2C,k_off2C
+  CaM(N~0,ng,camkii) + Ca <-> CaM(N~1,ng,camkii) k_on1N,k_off1N
+  CaM(N~1,ng,camkii) + Ca <-> CaM(N~2,ng,camkii) k_on2N,k_off2N
+  CaMKII(Y286~0,cam) + CaM(C~0,N~0,ng,camkii) <-> CaMKII(Y286~0,cam!1).CaM(C~0,N~0,ng,camkii!1) k_onCaM0,k_offCaM0
+  CaMKII(Y286~0,cam) + CaM(C~1,N~0,camkii) <-> CaMKII(Y286~0,cam!1).CaM(C~1,N~0,camkii!1) k_onCaM1C,k_offCaM1C
+  CaMKII(Y286~0,cam) + CaM(C~2,N~0,camkii) <-> CaMKII(Y286~0,cam!1).CaM(C~2,N~0,camkii!1) k_onCaM2C,k_offCaM2C
+  CaMKII(Y286~0,cam) + CaM(C~0,N~1,camkii) <-> CaMKII(Y286~0,cam!1).CaM(C~0,N~1,camkii!1) k_onCaM1N,k_offCaM1N
+  CaMKII(Y286~0,cam) + CaM(C~1,N~1,camkii) <-> CaMKII(Y286~0,cam!1).CaM(C~1,N~1,camkii!1) k_onCaM1C1N,k_offCaM1C1N
+  CaMKII(Y286~0,cam) + CaM(C~2,N~1,camkii) <-> CaMKII(Y286~0,cam!1).CaM(C~2,N~1,camkii!1) k_onCaM2C1N,k_offCaM2C1N
+  CaMKII(Y286~0,cam) + CaM(C~0,N~2,camkii) <-> CaMKII(Y286~0,cam!1).CaM(C~0,N~2,camkii!1) k_onCaM2N,k_offCaM2N
+  CaMKII(Y286~0,cam) + CaM(C~1,N~2,camkii) <-> CaMKII(Y286~0,cam!1).CaM(C~1,N~2,camkii!1) k_onCaM1C2N,k_offCaM1C2N
+  CaMKII(Y286~0,cam) + CaM(C~2,N~2,camkii) <-> CaMKII(Y286~0,cam!1).CaM(C~2,N~2,camkii!1) k_onCaM4,k_offCaM4
+  
+  CaMKII(Y286~P,cam) + CaM(C~0,N~0,ng,camkii) <-> CaMKII(Y286~P,cam!1).CaM(C~0,N~0,ng,camkii!1) k_onpCaM0,k_offpCaM4
+  CaMKII(Y286~P,cam) + CaM(C~1,N~0,camkii) <-> CaMKII(Y286~P,cam!1).CaM(C~1,N~0,camkii!1) k_onpCaM1C,k_offpCaM4
+  CaMKII(Y286~P,cam) + CaM(C~2,N~0,camkii) <-> CaMKII(Y286~P,cam!1).CaM(C~2,N~0,camkii!1) k_onpCaM2C,k_offpCaM4
+  CaMKII(Y286~P,cam) + CaM(C~0,N~1,camkii) <-> CaMKII(Y286~P,cam!1).CaM(C~0,N~1,camkii!1) k_onpCaM1N,k_offpCaM4
+  CaMKII(Y286~P,cam) + CaM(C~1,N~1,camkii) <-> CaMKII(Y286~P,cam!1).CaM(C~1,N~1,camkii!1) k_onpCaM1C1N,k_offpCaM4
+  CaMKII(Y286~P,cam) + CaM(C~2,N~1,camkii) <-> CaMKII(Y286~P,cam!1).CaM(C~2,N~1,camkii!1) k_onpCaM2C1N,k_offpCaM4
+  CaMKII(Y286~P,cam) + CaM(C~0,N~2,camkii) <-> CaMKII(Y286~P,cam!1).CaM(C~0,N~2,camkii!1) k_onpCaM2N,k_offpCaM4
+  CaMKII(Y286~P,cam) + CaM(C~1,N~2,camkii) <-> CaMKII(Y286~P,cam!1).CaM(C~1,N~2,camkii!1) k_onpCaM1C2N,k_offpCaM4
+  CaMKII(Y286~P,cam) + CaM(C~2,N~2,camkii) <-> CaMKII(Y286~P,cam!1).CaM(C~2,N~2,camkii!1) k_onpCaM4,k_offpCaM4
+  
+  CaMKII(Y286~0,cam!1).CaM(C~0,ng,camkii!1) + Ca <-> CaMKII(Y286~0,cam!1).CaM(C~1,ng,camkii!1) k_onK1C, k_offK1C
+  CaMKII(Y286~0,cam!1).CaM(C~1,camkii!1) + Ca <-> CaMKII(Y286~0,cam!1).CaM(C~2,camkii!1) k_onK2C, k_offK2C
+  CaMKII(Y286~0,cam!1).CaM(N~0,ng,camkii!1) + Ca <-> CaMKII(Y286~0,cam!1).CaM(N~1,ng,camkii!1) k_onK1N, k_offK1N
+  CaMKII(Y286~0,cam!1).CaM(N~1,camkii!1) + Ca <-> CaMKII(Y286~0,cam!1).CaM(N~2,camkii!1) k_onK2N, k_offK2N
+  CaMKII(l!1,Y286~0,cam!2).CaM(C~0,N~0,camkii!2).CaMKII(r!1,cam!+) -> CaMKII(l!1,Y286~P,cam!2).CaM(C~0,N~0,camkii!2).CaMKII(r!1,cam!+) k_pCaM0
+  CaMKII(l!1,Y286~0,cam!2).CaM(C~0,N~0,camkii!2).CaMKII(r!1,Y286~P) -> CaMKII(l!1,Y286~P,cam!2).CaM(C~0,N~0,camkii!2).CaMKII(r!1,Y286~P) k_pCaM0
+  CaMKII(l!1,Y286~0,cam!2).CaM(C~1,N~0,camkii!2).CaMKII(r!1,cam!+) -> CaMKII(l!1,Y286~P,cam!2).CaM(C~1,N~0,camkii!2).CaMKII(r!1,cam!+) k_pCaM1C
+  CaMKII(l!1,Y286~0,cam!2).CaM(C~1,N~0,camkii!2).CaMKII(r!1,Y286~P) -> CaMKII(l!1,Y286~P,cam!2).CaM(C~1,N~0,camkii!2).CaMKII(r!1,Y286~P) k_pCaM1C
+  CaMKII(l!1,Y286~0,cam!2).CaM(C~2,N~0,camkii!2).CaMKII(r!1,cam!+) -> CaMKII(l!1,Y286~P,cam!2).CaM(C~2,N~0,camkii!2).CaMKII(r!1,cam!+) k_pCaM2C
+  CaMKII(l!1,Y286~0,cam!2).CaM(C~2,N~0,camkii!2).CaMKII(r!1,Y286~P) -> CaMKII(l!1,Y286~P,cam!2).CaM(C~2,N~0,camkii!2).CaMKII(r!1,Y286~P) k_pCaM2C
+  CaMKII(l!1,Y286~0,cam!2).CaM(C~0,N~1,camkii!2).CaMKII(r!1,cam!+) -> CaMKII(l!1,Y286~P,cam!2).CaM(C~0,N~1,camkii!2).CaMKII(r!1,cam!+) k_pCaM1N
+  CaMKII(l!1,Y286~0,cam!2).CaM(C~0,N~1,camkii!2).CaMKII(r!1,Y286~P) -> CaMKII(l!1,Y286~P,cam!2).CaM(C~0,N~1,camkii!2).CaMKII(r!1,Y286~P) k_pCaM1N
+  CaMKII(l!1,Y286~0,cam!2).CaM(C~1,N~1,camkii!2).CaMKII(r!1,cam!+) -> CaMKII(l!1,Y286~P,cam!2).CaM(C~1,N~1,camkii!2).CaMKII(r!1,cam!+) k_pCaM1C1N
+  CaMKII(l!1,Y286~0,cam!2).CaM(C~1,N~1,camkii!2).CaMKII(r!1,Y286~P) -> CaMKII(l!1,Y286~P,cam!2).CaM(C~1,N~1,camkii!2).CaMKII(r!1,Y286~P) k_pCaM1C1N
+  CaMKII(l!1,Y286~0,cam!2).CaM(C~2,N~1,camkii!2).CaMKII(r!1,cam!+) -> CaMKII(l!1,Y286~P,cam!2).CaM(C~2,N~1,camkii!2).CaMKII(r!1,cam!+) k_pCaM2C1N
+  CaMKII(l!1,Y286~0,cam!2).CaM(C~2,N~1,camkii!2).CaMKII(r!1,Y286~P) -> CaMKII(l!1,Y286~P,cam!2).CaM(C~2,N~1,camkii!2).CaMKII(r!1,Y286~P) k_pCaM2C1N
+  CaMKII(l!1,Y286~0,cam!2).CaM(C~0,N~2,camkii!2).CaMKII(r!1,cam!+) -> CaMKII(l!1,Y286~P,cam!2).CaM(C~0,N~2,camkii!2).CaMKII(r!1,cam!+) k_pCaM2N
+  CaMKII(l!1,Y286~0,cam!2).CaM(C~0,N~2,camkii!2).CaMKII(r!1,Y286~P) -> CaMKII(l!1,Y286~P,cam!2).CaM(C~0,N~2,camkii!2).CaMKII(r!1,Y286~P) k_pCaM2N
+  CaMKII(l!1,Y286~0,cam!2).CaM(C~1,N~2,camkii!2).CaMKII(r!1,cam!+) -> CaMKII(l!1,Y286~P,cam!2).CaM(C~1,N~2,camkii!2).CaMKII(r!1,cam!+) k_pCaM1C2N
+  CaMKII(l!1,Y286~0,cam!2).CaM(C~1,N~2,camkii!2).CaMKII(r!1,Y286~P) -> CaMKII(l!1,Y286~P,cam!2).CaM(C~1,N~2,camkii!2).CaMKII(r!1,Y286~P) k_pCaM1C2N
+  CaMKII(l!1,Y286~0,cam!2).CaM(C~2,N~2,camkii!2).CaMKII(r!1,cam!+) -> CaMKII(l!1,Y286~P,cam!2).CaM(C~2,N~2,camkii!2).CaMKII(r!1,cam!+) k_pCaM4
+  CaMKII(l!1,Y286~0,cam!2).CaM(C~2,N~2,camkii!2).CaMKII(r!1,Y286~P) -> CaMKII(l!1,Y286~P,cam!2).CaM(C~2,N~2,camkii!2).CaMKII(r!1,Y286~P) k_pCaM4
+  CaM(C~0,N~0,ng,camkii) + Ng(cam) <-> CaM(C~0,N~0,ng!1,camkii).Ng(cam!1) k_onNg, k_offNg
+  CaMKII(Y286~P) + PP1 -> CaMKII(Y286~0) + PP1 MM(k_cat,K_m)
+ 
+end reaction rules
+end model
+
+
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>344.0, n_steps=>344.0, print_functions=>1, continue=>0})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>345.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>346.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>347.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 5)
+simulate({method=>"nf", gml=>100000, t_end=>348.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 2)
+simulate({method=>"nf", gml=>100000, t_end=>349.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 4)
+simulate({method=>"nf", gml=>100000, t_end=>350.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 4)
+simulate({method=>"nf", gml=>100000, t_end=>351.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>352.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>353.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 3)
+simulate({method=>"nf", gml=>100000, t_end=>354.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 5)
+simulate({method=>"nf", gml=>100000, t_end=>355.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>356.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>357.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>358.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 4)
+simulate({method=>"nf", gml=>100000, t_end=>359.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>360.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 11)
+simulate({method=>"nf", gml=>100000, t_end=>361.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 4)
+simulate({method=>"nf", gml=>100000, t_end=>362.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 12)
+simulate({method=>"nf", gml=>100000, t_end=>363.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 10)
+simulate({method=>"nf", gml=>100000, t_end=>364.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 4)
+simulate({method=>"nf", gml=>100000, t_end=>365.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>366.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>367.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 3)
+simulate({method=>"nf", gml=>100000, t_end=>368.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>369.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>370.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>371.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 12)
+simulate({method=>"nf", gml=>100000, t_end=>372.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>373.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>374.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>375.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 5)
+simulate({method=>"nf", gml=>100000, t_end=>376.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>377.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 11)
+simulate({method=>"nf", gml=>100000, t_end=>378.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 5)
+simulate({method=>"nf", gml=>100000, t_end=>379.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 15)
+simulate({method=>"nf", gml=>100000, t_end=>380.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 13)
+simulate({method=>"nf", gml=>100000, t_end=>381.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 12)
+simulate({method=>"nf", gml=>100000, t_end=>382.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>383.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>384.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>385.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>386.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>387.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>388.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>389.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 5)
+simulate({method=>"nf", gml=>100000, t_end=>390.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 4)
+simulate({method=>"nf", gml=>100000, t_end=>391.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 0)
+simulate({method=>"nf", gml=>100000, t_end=>392.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 5)
+simulate({method=>"nf", gml=>100000, t_end=>393.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>394.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 3)
+simulate({method=>"nf", gml=>100000, t_end=>395.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>396.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>397.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>398.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 4)
+simulate({method=>"nf", gml=>100000, t_end=>399.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>400.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>401.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 11)
+simulate({method=>"nf", gml=>100000, t_end=>402.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>403.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 4)
+simulate({method=>"nf", gml=>100000, t_end=>404.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>405.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>406.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>407.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 13)
+simulate({method=>"nf", gml=>100000, t_end=>408.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>409.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>410.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 10)
+simulate({method=>"nf", gml=>100000, t_end=>411.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>412.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 3)
+simulate({method=>"nf", gml=>100000, t_end=>413.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 5)
+simulate({method=>"nf", gml=>100000, t_end=>414.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 11)
+simulate({method=>"nf", gml=>100000, t_end=>415.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 10)
+simulate({method=>"nf", gml=>100000, t_end=>416.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>417.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 2)
+simulate({method=>"nf", gml=>100000, t_end=>418.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 3)
+simulate({method=>"nf", gml=>100000, t_end=>419.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 10)
+simulate({method=>"nf", gml=>100000, t_end=>420.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 10)
+simulate({method=>"nf", gml=>100000, t_end=>421.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 12)
+simulate({method=>"nf", gml=>100000, t_end=>422.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 5)
+simulate({method=>"nf", gml=>100000, t_end=>423.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>424.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>425.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 4)
+simulate({method=>"nf", gml=>100000, t_end=>426.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>427.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 12)
+simulate({method=>"nf", gml=>100000, t_end=>428.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>429.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>430.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 13)
+simulate({method=>"nf", gml=>100000, t_end=>431.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 4)
+simulate({method=>"nf", gml=>100000, t_end=>432.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>433.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>434.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>435.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 16)
+simulate({method=>"nf", gml=>100000, t_end=>436.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 11)
+simulate({method=>"nf", gml=>100000, t_end=>437.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>438.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>439.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>440.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>441.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>442.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 2)
+simulate({method=>"nf", gml=>100000, t_end=>443.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>444.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 4)
+simulate({method=>"nf", gml=>100000, t_end=>445.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 12)
+simulate({method=>"nf", gml=>100000, t_end=>446.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>447.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 10)
+simulate({method=>"nf", gml=>100000, t_end=>448.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 13)
+simulate({method=>"nf", gml=>100000, t_end=>449.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>450.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 10)
+simulate({method=>"nf", gml=>100000, t_end=>451.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>452.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 4)
+simulate({method=>"nf", gml=>100000, t_end=>453.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>454.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 5)
+simulate({method=>"nf", gml=>100000, t_end=>455.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>456.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>457.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>458.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 10)
+simulate({method=>"nf", gml=>100000, t_end=>459.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 3)
+simulate({method=>"nf", gml=>100000, t_end=>460.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>461.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>462.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>463.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 5)
+simulate({method=>"nf", gml=>100000, t_end=>464.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 14)
+simulate({method=>"nf", gml=>100000, t_end=>465.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 11)
+simulate({method=>"nf", gml=>100000, t_end=>466.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>467.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>468.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 11)
+simulate({method=>"nf", gml=>100000, t_end=>469.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 10)
+simulate({method=>"nf", gml=>100000, t_end=>470.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>471.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>472.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>473.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 10)
+simulate({method=>"nf", gml=>100000, t_end=>474.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 10)
+simulate({method=>"nf", gml=>100000, t_end=>475.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 15)
+simulate({method=>"nf", gml=>100000, t_end=>476.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 4)
+simulate({method=>"nf", gml=>100000, t_end=>477.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>478.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>479.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 11)
+simulate({method=>"nf", gml=>100000, t_end=>480.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 10)
+simulate({method=>"nf", gml=>100000, t_end=>481.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>482.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>483.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>484.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>485.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>486.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>487.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 11)
+simulate({method=>"nf", gml=>100000, t_end=>488.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>489.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 3)
+simulate({method=>"nf", gml=>100000, t_end=>490.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>491.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>492.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 3)
+simulate({method=>"nf", gml=>100000, t_end=>493.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 4)
+simulate({method=>"nf", gml=>100000, t_end=>494.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 4)
+simulate({method=>"nf", gml=>100000, t_end=>495.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>496.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 13)
+simulate({method=>"nf", gml=>100000, t_end=>497.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>498.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>499.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 5)
+simulate({method=>"nf", gml=>100000, t_end=>500.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>501.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>502.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>503.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 5)
+simulate({method=>"nf", gml=>100000, t_end=>504.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 11)
+simulate({method=>"nf", gml=>100000, t_end=>505.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 5)
+simulate({method=>"nf", gml=>100000, t_end=>506.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 10)
+simulate({method=>"nf", gml=>100000, t_end=>507.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 11)
+simulate({method=>"nf", gml=>100000, t_end=>508.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>509.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 3)
+simulate({method=>"nf", gml=>100000, t_end=>510.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>511.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 5)
+simulate({method=>"nf", gml=>100000, t_end=>512.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>513.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>514.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>515.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 5)
+simulate({method=>"nf", gml=>100000, t_end=>516.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>517.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 10)
+simulate({method=>"nf", gml=>100000, t_end=>518.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 2)
+simulate({method=>"nf", gml=>100000, t_end=>519.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 2)
+simulate({method=>"nf", gml=>100000, t_end=>520.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>521.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 10)
+simulate({method=>"nf", gml=>100000, t_end=>522.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>523.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>524.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 12)
+simulate({method=>"nf", gml=>100000, t_end=>525.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>526.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>527.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 10)
+simulate({method=>"nf", gml=>100000, t_end=>528.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>529.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>530.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>531.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 3)
+simulate({method=>"nf", gml=>100000, t_end=>532.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>533.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>534.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>535.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 1)
+simulate({method=>"nf", gml=>100000, t_end=>536.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 11)
+simulate({method=>"nf", gml=>100000, t_end=>537.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>538.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 4)
+simulate({method=>"nf", gml=>100000, t_end=>539.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 14)
+simulate({method=>"nf", gml=>100000, t_end=>540.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>541.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 10)
+simulate({method=>"nf", gml=>100000, t_end=>542.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 5)
+simulate({method=>"nf", gml=>100000, t_end=>543.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>544.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>545.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 2)
+simulate({method=>"nf", gml=>100000, t_end=>546.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 2)
+simulate({method=>"nf", gml=>100000, t_end=>547.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>548.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 4)
+simulate({method=>"nf", gml=>100000, t_end=>549.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>550.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 4)
+simulate({method=>"nf", gml=>100000, t_end=>551.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>552.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 11)
+simulate({method=>"nf", gml=>100000, t_end=>553.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>554.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 11)
+simulate({method=>"nf", gml=>100000, t_end=>555.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 10)
+simulate({method=>"nf", gml=>100000, t_end=>556.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>557.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 12)
+simulate({method=>"nf", gml=>100000, t_end=>558.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 10)
+simulate({method=>"nf", gml=>100000, t_end=>559.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>560.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>561.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>562.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>563.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 5)
+simulate({method=>"nf", gml=>100000, t_end=>564.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 11)
+simulate({method=>"nf", gml=>100000, t_end=>565.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>566.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>567.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>568.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>569.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 12)
+simulate({method=>"nf", gml=>100000, t_end=>570.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>571.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 5)
+simulate({method=>"nf", gml=>100000, t_end=>572.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>573.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>574.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 2)
+simulate({method=>"nf", gml=>100000, t_end=>575.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>576.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 10)
+simulate({method=>"nf", gml=>100000, t_end=>577.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>578.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 3)
+simulate({method=>"nf", gml=>100000, t_end=>579.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 3)
+simulate({method=>"nf", gml=>100000, t_end=>580.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 10)
+simulate({method=>"nf", gml=>100000, t_end=>581.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 11)
+simulate({method=>"nf", gml=>100000, t_end=>582.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>583.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 5)
+simulate({method=>"nf", gml=>100000, t_end=>584.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>585.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 10)
+simulate({method=>"nf", gml=>100000, t_end=>586.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 4)
+simulate({method=>"nf", gml=>100000, t_end=>587.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 11)
+simulate({method=>"nf", gml=>100000, t_end=>588.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>589.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>590.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>591.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 10)
+simulate({method=>"nf", gml=>100000, t_end=>592.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>593.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>594.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 6)
+simulate({method=>"nf", gml=>100000, t_end=>595.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 5)
+simulate({method=>"nf", gml=>100000, t_end=>596.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>597.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>598.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>599.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>600.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 5)
+simulate({method=>"nf", gml=>100000, t_end=>601.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 4)
+simulate({method=>"nf", gml=>100000, t_end=>602.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 4)
+simulate({method=>"nf", gml=>100000, t_end=>603.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 5)
+simulate({method=>"nf", gml=>100000, t_end=>604.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 9)
+simulate({method=>"nf", gml=>100000, t_end=>605.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 8)
+simulate({method=>"nf", gml=>100000, t_end=>606.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 5)
+simulate({method=>"nf", gml=>100000, t_end=>607.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>608.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 3)
+simulate({method=>"nf", gml=>100000, t_end=>609.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>610.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 11)
+simulate({method=>"nf", gml=>100000, t_end=>611.0, n_steps=>1, print_functions=>1, continue=>1})
+setConcentration("Ca()", 7)
+simulate({method=>"nf", gml=>100000, t_end=>5610.0, n_steps=>5000, print_functions=>1, continue=>1})
